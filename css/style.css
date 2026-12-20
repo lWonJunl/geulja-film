@@ -1,0 +1,141 @@
+:root {
+  --bg: #000000;
+  --panel: #10131a;   /* 코드 창 */
+  --bar: #1a1e28;     /* 코드 창 제목 줄, 입력 요소 */
+  --line: #2a303d;
+  --text: #e9ecf4;
+  --weak: #98a0b3;
+  --active: #1c3a6b;  /* 실행 중인 줄 = 선택된 항목 */
+  --focus: #82b7ff;
+  --rec: #ff5a5a;     /* 녹화 */
+  --run: #7fe79a;     /* 재생 시간 */
+  --art-bg: var(--bg); /* 작품 배경색. main.js가 바꾼다 */
+}
+
+* { box-sizing: border-box; }
+/* display를 지정한 요소에서도 hidden 속성이 듣게 한다 */
+[hidden] { display: none !important; }
+
+body, button, input { font: 14px/1.6 Consolas, "Cascadia Mono", ui-monospace, Menlo, "Malgun Gothic", "Apple SD Gothic Neo", monospace; }
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template: "head panel" auto "stage panel" minmax(0, 1fr) "styles panel" auto / minmax(0, 1fr) 352px;
+  background: var(--bg);
+  color: var(--text);
+  word-break: keep-all;
+}
+
+/* ---------- 정보 줄 ---------- */
+.masthead { grid-area: head; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 24px; padding: 16px 24px 14px; }
+h1 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; }
+h1 small { margin-left: 4px; font-size: 14px; font-weight: 400; color: var(--weak); }
+.masthead p { margin: 0; color: var(--weak); grid-column: 1; }
+.clock { grid-column: 2; grid-row: 1; color: var(--run); font-weight: 700; font-variant-numeric: tabular-nums; }
+.dot::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: currentColor; }
+.paused { color: var(--weak); }
+
+/* ---------- 작품 ---------- */
+.stage { grid-area: stage; position: relative; min-height: 0; background: var(--art-bg); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.drop-hint { display: none; position: absolute; inset: 16px; margin: 0; place-items: center; border: 2px dashed var(--focus); border-radius: 12px; background: rgb(16 19 26 / .92); font-size: 22px; text-align: center; }
+.dragging .drop-hint { display: grid; }
+
+/* ---------- 스타일 ---------- */
+.styles { grid-area: styles; min-width: 0; padding: 14px 24px 20px; }
+.transport { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+.transport button { min-width: 88px; }
+#name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#stats { margin-left: auto; color: var(--weak); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.presets { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(100px, 1fr); gap: 10px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 4px; margin: -4px; }
+.presets button { padding: 0; overflow: hidden; background: var(--panel); text-align: left; }
+.presets canvas { display: block; width: 100%; height: 68px; object-fit: cover; }
+.presets span { display: block; padding: 4px 8px; white-space: nowrap; color: var(--weak); }
+.presets [aria-pressed=true] { border-color: var(--focus); }
+.presets [aria-pressed=true] span { background: var(--active); color: #fff; }
+
+/* ---------- 설정 ---------- */
+.panel { grid-area: panel; min-height: 0; margin: 14px 14px 14px 0; display: flex; flex-direction: column; background: var(--panel); border-radius: 12px; overflow: hidden; }
+#settings { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 16px; display: flex; flex-direction: column; gap: 18px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 12px; }
+legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+
+.slider { display: grid; grid-template-columns: 1fr auto; color: var(--weak); }
+.slider output { color: var(--text); }
+.slider input { grid-column: 1 / -1; }
+.color { display: flex; justify-content: space-between; align-items: center; color: var(--weak); }
+.check { display: flex; align-items: center; gap: 8px; }
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--focus); }
+
+.choices { display: grid; gap: 4px; }
+.ramps { grid-template-columns: 1fr 1fr; }
+.modes { grid-template-columns: 1.25fr 1fr 1fr; }
+.even { grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 4px; }
+.choices label { position: relative; }
+.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choices span { display: block; padding: 5px 6px; border-radius: 6px; background: var(--bar); color: var(--weak); text-align: center; white-space: nowrap; }
+.choices input:hover + span { color: var(--text); }
+.choices input:checked + span { background: var(--active); color: #fff; }
+.choices input[disabled] + span { opacity: .45; text-decoration: line-through; }
+
+input[type=range] { appearance: none; width: 100%; height: 24px; margin: 0; background: linear-gradient(var(--line), var(--line)) center / 100% 3px no-repeat; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 10px; height: 18px; border-radius: 3px; background: var(--focus); border: 0; }
+input[type=range]::-moz-range-thumb { width: 10px; height: 18px; border-radius: 3px; background: var(--focus); border: 0; }
+input[type=color] { width: 64px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; overflow: hidden; cursor: pointer; }
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type=color]::-webkit-color-swatch { border: 0; }
+input[type=text] { width: 100%; margin-top: 4px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bar); color: var(--text); }
+
+/* ---------- 버튼 ---------- */
+button { padding: 5px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bar); color: var(--text); cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--weak); }
+button.primary { background: var(--text); border-color: var(--text); color: #10131a; font-weight: 700; }
+button.primary.dot::before { background: #d92f2f; }
+#open { padding-block: 9px; }
+:disabled { cursor: default; }
+button:disabled, fieldset:disabled { opacity: .5; }
+
+.save { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 16px 16px; background: var(--bar); }
+.save p { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
+.save p:empty { display: none; }
+.save button { padding: 9px 4px; }
+.save button:not(.primary) { background: var(--panel); }
+
+/* ---------- 저장 창 ---------- */
+dialog { width: min(880px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text); overflow: auto; }
+dialog::backdrop { background: rgb(0 0 0 / .75); }
+#exportForm { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
+#exportForm p { margin: 0; }
+.preview { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; place-items: center; padding: 24px; background: #07080b; color: var(--weak); }
+.preview canvas { max-width: 100%; max-height: min(560px, 70dvh); outline: 1px solid var(--line); }
+.options { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
+#exportOptions p, .field { color: var(--weak); }
+h2 { margin: 0; font-size: 18px; line-height: 1.5; }
+.options > p:empty { display: none; }
+#exportNote { color: var(--weak); }
+#exportProgress { color: var(--rec); }
+.actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: auto; }
+.actions button { padding: 9px 4px; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.choices input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width: 860px) {
+  body { display: block; height: auto; }
+  .masthead { padding: 12px 16px; }
+  .masthead p { grid-column: 1 / -1; }
+  .stage { position: sticky; top: 0; z-index: 2; height: 38dvh; }
+  .styles { padding: 12px 16px 16px; }
+  .transport { flex-wrap: wrap; gap: 8px 12px; }
+  #stats { margin-left: 0; width: 100%; }
+  .panel { margin: 0; border-radius: 12px 12px 0 0; overflow: visible; }
+  #settings { overflow: visible; }
+  #exportForm { grid-template-columns: minmax(0, 1fr); }
+  .preview { padding: 12px; }
+  .preview canvas { max-height: 36dvh; }
+  .options { padding: 16px; }
+  .save { position: sticky; bottom: 0; z-index: 2; }
+}

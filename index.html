@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlyphReel – 사진과 영상을 움직이는 글자 그림으로</title>
+<meta name="description" content="사진과 영상을 움직이는 글자 그림으로 바꿉니다. 파일은 서버로 전송되지 않습니다.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://lwonjunl.github.io/glyph-reel/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GlyphReel">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="GlyphReel – 사진과 영상을 움직이는 글자 그림으로">
+<meta property="og:description" content="파일을 열면 바로 글자 그림이 됩니다. MP4, WebM, GIF로 저장할 수 있습니다.">
+<meta property="og:url" content="https://lwonjunl.github.io/glyph-reel/">
+<meta property="og:image" content="https://lwonjunl.github.io/glyph-reel/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="글자로 그린 달과 밤바다 위에 GlyphReel이라고 적힌 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./css/style.css">
+<script type="module" src="./js/main.js"></script>
+</head>
+<body>
+<header class="masthead">
+  <h1>GlyphReel <small>v1.0.0</small></h1>
+  <span id="clock" class="clock dot"></span>
+  <p>사진과 영상을 움직이는 글자 그림으로 바꿉니다. 파일은 이 기기 밖으로 나가지 않습니다.</p>
+</header>
+
+<section class="stage" id="stage" aria-label="결과">
+  <canvas id="out" width="960" height="540" role="img" aria-label="글자로 변환된 그림"></canvas>
+  <p class="drop-hint" aria-hidden="true">여기에 놓으면 바로 변환합니다</p>
+</section>
+
+<section class="styles" aria-label="스타일">
+  <div class="transport">
+    <button id="play" type="button">일시정지</button>
+    <span id="name"></span>
+    <span id="stats"></span>
+  </div>
+  <div class="presets" id="presets"></div>
+</section>
+
+<aside class="panel" aria-label="설정과 저장">
+  <form id="settings">
+    <button id="open" type="button">사진·영상 열기</button>
+    <input id="file" type="file" accept="image/*,video/*" hidden>
+
+    <fieldset>
+      <legend>글자</legend>
+      <div class="choices ramps" role="radiogroup" aria-label="글자 종류">
+        <label><input type="radio" name="ramp" value=" .:-=+*#%@"><span>.:-=+*#%@</span></label>
+        <label><input type="radio" name="ramp" value=" o08B@" checked><span>o08B@</span></label>
+        <label><input type="radio" name="ramp" value=" ░▒▓█"><span>░▒▓█</span></label>
+        <label><input type="radio" name="ramp" value=" ▁▂▃▄▅▆▇█"><span>▁▂▃▄▅▆▇█</span></label>
+        <label><input type="radio" name="ramp" value=" ·•●"><span>·•●</span></label>
+        <label><input type="radio" name="ramp" value=" .oO0@"><span>.oO0@</span></label>
+      </div>
+      <label class="slider">가로 글자 수 <output id="colsV"></output>
+        <input name="cols" type="range" min="30" max="260" value="120"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>색</legend>
+      <div class="choices modes" role="radiogroup" aria-label="색을 정하는 방법">
+        <label><input type="radio" name="mode" value="mono"><span>한 가지 색</span></label>
+        <label><input type="radio" name="mode" value="palette" checked><span>대표색</span></label>
+        <label><input type="radio" name="mode" value="orig"><span>원본 색</span></label>
+      </div>
+      <label class="slider" data-mode="palette">대표색 개수 <output id="palV"></output>
+        <input name="pal" type="range" min="2" max="24" value="10"></label>
+      <label class="color" data-mode="mono">글자색 <input name="monoColor" type="color" value="#f4f7ff"></label>
+      <label class="color">배경색 <input name="bgColor" type="color" value="#000000"></label>
+      <label class="slider">밝기 <output id="briV"></output>
+        <input name="bri" type="range" min="-50" max="50" value="30"></label>
+      <label class="slider">대비 <output id="conV"></output>
+        <input name="con" type="range" min="50" max="250" value="120"></label>
+      <label class="check"><input name="inv" type="checkbox"> 밝고 어두운 곳 뒤집기</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>움직임</legend>
+      <label class="slider" id="fxWrap">물결 세기 <output id="fxV"></output>
+        <input name="fx" type="range" min="0" max="100" value="20"></label>
+      <label class="slider">초당 장면 수 <output id="fpsV"></output>
+        <input name="fps" type="range" min="5" max="30" value="20"></label>
+    </fieldset>
+  </form>
+
+  <div class="save">
+    <p id="status" role="status"></p>
+    <button id="rec" type="button" class="primary dot">영상으로 저장</button>
+    <button id="png" type="button">이미지로 저장</button>
+  </div>
+</aside>
+
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+  <form id="exportForm">
+    <div class="preview">
+      <canvas id="exportCanvas" role="img" aria-label="저장될 화면 미리보기"></canvas>
+      <p id="exportSize"></p>
+    </div>
+    <div class="options">
+      <h2 id="exportTitle">영상으로 저장</h2>
+      <fieldset id="exportOptions">
+        <legend>저장 옵션</legend>
+        <div role="radiogroup" aria-labelledby="ratioLabel"><p id="ratioLabel">화면 크기</p><div class="choices even">
+          <label><input type="radio" name="ratio" value="orig"><span>그림대로</span></label>
+          <label><input type="radio" name="ratio" value="9:16" checked><span>9:16</span></label>
+          <label><input type="radio" name="ratio" value="1:1"><span>1:1</span></label>
+          <label><input type="radio" name="ratio" value="16:9"><span>16:9</span></label>
+        </div></div>
+        <div role="radiogroup" aria-labelledby="formatLabel"><p id="formatLabel">파일 형식</p><div class="choices even">
+          <label><input type="radio" name="format" value="mp4"><span>MP4</span></label>
+          <label><input type="radio" name="format" value="webm"><span>WebM</span></label>
+          <label><input type="radio" name="format" value="gif"><span>GIF</span></label>
+        </div></div>
+        <div role="radiogroup" aria-labelledby="shortLabel" id="shortWrap"><p id="shortLabel">해상도</p><div class="choices even">
+          <label><input type="radio" name="short" value="720" checked><span>720p</span></label>
+          <label><input type="radio" name="short" value="1080"><span>1080p</span></label>
+        </div></div>
+        <div role="radiogroup" aria-labelledby="secondsLabel" id="secondsWrap"><p id="secondsLabel">길이</p><div class="choices even">
+          <label><input type="radio" name="seconds" value="3"><span>3초</span></label>
+          <label><input type="radio" name="seconds" value="6" checked><span>6초</span></label>
+          <label><input type="radio" name="seconds" value="10"><span>10초</span></label>
+        </div></div>
+        <label class="check" id="fillWrap"><input type="checkbox" name="fill" checked> 빈 곳 없이 채우기(가장자리가 잘림)</label>
+        <label class="check"><input type="checkbox" name="code" checked> 변환 과정과 코드 보여주기</label>
+        <label class="field" id="titleWrap">영상에 넣을 제목 <input type="text" name="title" maxlength="40" autocomplete="off"></label>
+      </fieldset>
+      <p id="exportNote"></p>
+      <p id="exportStatus" role="status"></p>
+      <p id="exportProgress" aria-hidden="true"></p>
+      <div class="actions">
+        <button id="exportStart" type="submit" class="primary">저장 시작</button>
+        <button id="exportCancel" type="button">닫기</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
