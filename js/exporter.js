@@ -16,7 +16,7 @@ export const canSave = format => format === 'gif' || !!mimeFor(format);
 export async function savePng(canvas) {
   const blob = await new Promise(resolve => canvas.toBlob(resolve));
   if (!blob) throw new Error('이미지를 저장하지 못했습니다. 글자 수를 줄이고 다시 저장해 주세요.');
-  download(blob, 'glyphreel.png');
+  download(blob, 'geuljafilm.png');
 }
 
 const whenAborted = signal => new Promise((_, reject) => {
@@ -66,7 +66,7 @@ export async function recordCanvas({ canvas, media, format, seconds, signal, onP
     }
     await Promise.race([stopped, failed]);
     signal.throwIfAborted(); // 녹화를 마무리하는 동안 멈춰도 저장하지 않는다
-    download(new Blob(chunks, { type: mimeType.split(';')[0] }), `glyphreel.${format}`);
+    download(new Blob(chunks, { type: mimeType.split(';')[0] }), `geuljafilm.${format}`);
   } finally {
     clearInterval(timer);
     stream?.getTracks().forEach(track => track.stop());
@@ -97,7 +97,7 @@ export async function saveGif({ composer, media, seconds, drawAt, signal, onProg
       await new Promise(resolve => setTimeout(resolve)); // 화면이 멈추지 않게 쉬어 간다
     }
     signal.throwIfAborted(); // 마지막 장면 뒤에 멈춰도 저장하지 않는다
-    download(gif.finish(), 'glyphreel.gif');
+    download(gif.finish(), 'geuljafilm.gif');
   } finally {
     video?.play().catch(() => {});
   }

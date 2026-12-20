@@ -117,7 +117,7 @@ $('play').addEventListener('click', () => setPlaying(!playing));
 $('png').addEventListener('click', async () => {
   try {
     await savePng(out);
-    setStatus('저장했습니다: glyphreel.png');
+    setStatus('저장했습니다: geuljafilm.png');
   } catch (err) {
     setStatus(err.message);
   }

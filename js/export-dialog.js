@@ -26,7 +26,7 @@ export function createExportDialog({ onClose }) {
     seconds: +fields.seconds.value,
     code: fields.code.checked,
     fill: fields.fill.checked,
-    title: fields.title.value.trim() || 'GlyphReel',
+    title: fields.title.value.trim() || '글자필름',
     fps: fields.format.value === 'gif' ? GIF_FPS : settings.fps,
   });
 
@@ -93,7 +93,7 @@ export function createExportDialog({ onClose }) {
         drawAt(0);
         await recordCanvas({ ...common, canvas: composer.canvas, format: options.format });
       }
-      $('exportStatus').textContent = `저장했습니다: glyphreel.${options.format}`;
+      $('exportStatus').textContent = `저장했습니다: geuljafilm.${options.format}`;
     } catch (err) {
       $('exportStatus').textContent = controller.signal.aborted ? '저장을 멈췄습니다.' : err.message;
     } finally {
