@@ -126,17 +126,18 @@ export function createIndexer(centers) {
 }
 
 export function createPalette() {
-  let centers = [], css = [], indexer = null, media = null, count = 0, updated = 0;
+  let centers = [], css = [], indexer = null, media = null, area = '', count = 0, updated = 0;
 
   return {
-    /** 필요할 때만 대표색을 다시 계산한다. */
-    update(data, nextMedia, nextCount, now = performance.now()) {
-      const changed = nextMedia !== media || nextCount !== count;
+    /** 필요할 때만 대표색을 다시 계산한다. crop은 장면에서 보이는 범위. */
+    update(data, nextMedia, crop, nextCount, now = performance.now()) {
+      const nextArea = [crop.x, crop.y, crop.w, crop.h].join();
+      const changed = nextMedia !== media || nextArea !== area || nextCount !== count;
       if (!changed && (nextMedia.kind !== 'video' || now - updated < REFRESH_MS)) return;
       centers = extractPalette(data, nextCount, changed ? [] : centers);
       css = centers.map(c => `rgb(${labToRgb(brighten(c))})`);
       indexer = createIndexer(centers);
-      media = nextMedia; count = nextCount; updated = now;
+      media = nextMedia; area = nextArea; count = nextCount; updated = now;
     },
     color: (r, g, b) => css[indexer.index(r, g, b)],
   };

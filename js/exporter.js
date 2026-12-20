@@ -65,6 +65,7 @@ export async function recordCanvas({ canvas, media, format, seconds, signal, onP
       if (recorder.state !== 'inactive') recorder.stop();
     }
     await Promise.race([stopped, failed]);
+    signal.throwIfAborted(); // 녹화를 마무리하는 동안 멈춰도 저장하지 않는다
     download(new Blob(chunks, { type: mimeType.split(';')[0] }), `glyphreel.${format}`);
   } finally {
     clearInterval(timer);
@@ -95,6 +96,7 @@ export async function saveGif({ composer, media, seconds, drawAt, signal, onProg
       onProgress((i + 1) / frames);
       await new Promise(resolve => setTimeout(resolve)); // 화면이 멈추지 않게 쉬어 간다
     }
+    signal.throwIfAborted(); // 마지막 장면 뒤에 멈춰도 저장하지 않는다
     download(gif.finish(), 'glyphreel.gif');
   } finally {
     video?.play().catch(() => {});

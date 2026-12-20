@@ -56,7 +56,8 @@ export function createExportDialog({ onClose }) {
     requestAnimationFrame(loop);
     if (offline) return;
     if (!isDue(now, settings.fps) && !dirty) return;
-    clock += Math.min(0.2, (now - last) / 1000);
+    // 화면 갱신 시각(now)은 창을 연 시각보다 조금 앞설 수 있어 음수를 막는다.
+    clock += Math.max(0, Math.min(0.2, (now - last) / 1000));
     last = now;
     dirty = false;
     drawAt(clock);

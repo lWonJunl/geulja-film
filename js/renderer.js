@@ -96,7 +96,7 @@ export function createPainter() {
   function paint(ctx, media, s, time, left, top, size, crop = fullFrame(media)) {
     const { rows } = measure(media, s, crop);
     const data = readFrame(media, crop, s.cols, rows);
-    if (s.mode === 'palette') palette.update(data, media, s.pal);
+    if (s.mode === 'palette') palette.update(data, media, crop, s.pal);
     const still = media.kind === 'image' ? s : { ...s, fx: 0 }; // 물결은 사진에만 넣는다
     const groups = toLetters(data, s.cols, still, time, palette);
     drawLetters(ctx, groups, left, top, size);

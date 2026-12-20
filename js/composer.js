@@ -7,7 +7,7 @@ const RATIOS = { '9:16': 9 / 16, '1:1': 1, '16:9': 16 / 9 };
 const FONT = 'Consolas, "Cascadia Mono", "Malgun Gothic", monospace';
 const INFO = 15;       // 정보 줄 높이(짧은 변의 %)
 const CODE = 66;       // 코드 창 높이(짧은 변의 %)
-const VIDEO_CYCLE = 8; // 영상에서 실행 기록을 한 번 따라가는 시간(초)
+const VIDEO_CYCLE = 8; // 영상에서 실행 기록을 한 번 따라가는 시간(초). 더 짧은 영상은 그 길이에 맞춘다
 
 const isLight = hex => {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -85,7 +85,7 @@ export function createComposer(canvas) {
     const left = art.x + (art.w - one.width * size) / 2, top = art.y + (art.h - one.height * size) / 2;
     if (tracing) tracer.begin();
     const stats = painter.paint(ctx, media, s, time, left, top, size, crop);
-    const cycle = media.kind === 'video' ? VIDEO_CYCLE : options.seconds;
+    const cycle = media.kind === 'video' ? Math.min(VIDEO_CYCLE, media.el.duration || VIDEO_CYCLE) : options.seconds;
     const at = tracing ? tracer.locate((time % cycle) / cycle, cycle, s.cols, one.rows) : null;
     if (at?.cell) {
       const cellW = size * one.width / s.cols;

@@ -59,12 +59,15 @@ async function openFile(file) {
   if (!file || exporter.isOpen) return;
   const id = ++loadId;
   setStatus('파일을 여는 중입니다.');
+  $('rec').disabled = true; // 여는 중에 저장 창이 뜨면 새 파일이 적용되지 않는다
   try {
     const next = await loadFile(file);
     if (id === loadId && !exporter.isOpen) useMedia(next);
     else next.dispose();
   } catch (err) {
     if (id === loadId) setStatus(err.message);
+  } finally {
+    if (id === loadId) $('rec').disabled = false;
   }
 }
 
