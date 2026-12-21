@@ -63,7 +63,7 @@ geulja-film/
 │   ├── code-view.js     # 코드 창 렌더링과 실행 줄 강조
 │   ├── exporter.js      # PNG·MP4·WebM·GIF 저장
 │   └── gif.js           # GIF 프레임 인코딩
-├── LICENSE              # MIT 라이선스
+├── LICENSE              # MITNC-1.0 라이선스
 └── TODO.md              # 남은 작업과 확인 항목
 ```
 
@@ -73,4 +73,4 @@ geulja-film/
 
 ## 라이선스
 
-[MIT License](LICENSE)로 배포합니다.
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)로 배포합니다.
