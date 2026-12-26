@@ -1,7 +1,7 @@
 // 영상 저장 창: 옵션을 고르고, 저장될 화면을 미리 보고, 저장을 진행한다.
 import { createComposer } from './composer.js';
 import { createTicker } from './ticker.js';
-import { canSave, recordCanvas, saveGif, GIF_FPS, GIF_MAX_SECONDS } from './exporter.js';
+import { canSave, canSound, recordCanvas, saveGif, GIF_FPS, GIF_MAX_SECONDS } from './exporter.js';
 
 const $ = id => document.getElementById(id);
 const GIF_SHORT = 480; // GIF는 용량이 커서 크기를 고정한다
@@ -26,6 +26,7 @@ export function createExportDialog({ onClose }) {
     seconds: +fields.seconds.value,
     code: fields.code.checked,
     fill: fields.fill.checked,
+    sound: !$('soundWrap').hidden && !fields.sound.disabled && fields.sound.checked,
     title: fields.title.value.trim() || '글자필름',
     fps: fields.format.value === 'gif' ? GIF_FPS : settings.fps,
   });
@@ -35,10 +36,19 @@ export function createExportDialog({ onClose }) {
     $('shortWrap').hidden = format === 'gif';
     $('secondsWrap').hidden = video;
     $('fillWrap').hidden = ratio === 'orig';
+    // 옵션이 말없이 사라지지 않게, 소리가 없는 영상에서는 끄고 이유를 알린다.
+    const hasSound = video && media.hasAudio !== false;
+    $('soundWrap').hidden = !(video && canSound(format));
+    const canHear = media.canHear !== false;
+    fields.sound.disabled = !hasSound || !canHear;
     $('titleWrap').hidden = !code;
     const notes = [];
     if (fields.format[0].disabled) notes.push('이 브라우저에서는 MP4로 저장할 수 없습니다.');
     if (format === 'gif') notes.push(`GIF는 용량을 줄이려고 ${composer.canvasSize(media, read()).join(' × ')} 크기로 저장합니다.`);
+    if (video && !hasSound) notes.push('이 영상에는 소리가 없습니다.');
+    else if (hasSound && format === 'gif') notes.push('GIF에는 소리를 넣을 수 없습니다.');
+    else if (hasSound && !canSound(format)) notes.push('이 브라우저에서는 소리를 넣을 수 없습니다.');
+    else if (hasSound && !canHear) notes.push('이 브라우저는 이 영상의 소리를 재생하지 못합니다. Chrome이나 Edge에서 열면 소리를 넣을 수 있습니다.');
     if (format === 'gif' && video && media.el.duration > GIF_MAX_SECONDS) notes.push(`영상의 처음 ${GIF_MAX_SECONDS}초만 저장합니다.`);
     $('exportNote').textContent = notes.join(' ');
     dirty = true;
@@ -83,7 +93,7 @@ export function createExportDialog({ onClose }) {
     const controller = new AbortController();
     setSaving(controller);
     $('exportStatus').textContent = '끝날 때까지 이 탭을 열어 두세요.';
-    const common = { media, seconds: options.seconds, signal: controller.signal, onProgress };
+    const common = { media, seconds: options.seconds, signal: controller.signal, onProgress, sound: options.sound, fps: options.fps };
     try {
       await composer.ready;
       clock = 0;

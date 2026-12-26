@@ -41,13 +41,41 @@ function loadVideo(file) {
       el.onerror = null;
       resolve({
         el, kind: 'video', name: file.name,
-        width: el.videoWidth, height: el.videoHeight,
+        width: el.videoWidth, height: el.videoHeight, hasAudio: await hasAudio(file), canHear: canHear(el),
         dispose: () => { el.pause(); el.removeAttribute('src'); el.load(); URL.revokeObjectURL(url); },
       });
     };
     el.src = url;
   });
 }
+
+/**
+ * 파일에 소리 트랙이 적혀 있는지. 소리를 풀지 못하는 브라우저는 트랙이 없다고 답하므로 파일을 직접 읽는다.
+ * 알아볼 수 없는 파일은 소리가 있다고 보고 저장할 때 시도한다.
+ */
+async function hasAudio(file) {
+  try {
+    const text = async (from, to) => new TextDecoder('latin1').decode(await file.slice(from, to).arrayBuffer());
+    const head = await text(0, 1 << 20);
+    if (head.startsWith('\x1aE\xdf\xa3')) return /A_(OPUS|VORBIS|AAC|MPEG|FLAC|AC3|EAC3|PCM)/.test(head); // WebM, MKV
+    if (head.slice(4, 8) !== 'ftyp') return true;
+    // MP4, MOV는 [크기 4바이트][이름 4바이트] 상자가 이어진다. 트랙 목록은 moov 상자에 있다.
+    for (let at = 0; at + 8 <= file.size;) {
+      const box = new DataView(await file.slice(at, at + 16).arrayBuffer());
+      const name = await text(at + 4, at + 8);
+      let size = box.getUint32(0);
+      if (size === 1) size = Number(box.getBigUint64(8));
+      if (size === 0) size = file.size - at;
+      if (size < 8) return true;
+      if (name === 'moov') return /hdlr[^]{8}soun/.test(await text(at, at + size));
+      at += size;
+    }
+  } catch { /* 아래에서 있다고 본다 */ }
+  return true;
+}
+
+/** 이 브라우저가 영상의 소리를 풀 수 있는지. VS Code 안의 브라우저처럼 AAC를 풀지 못하는 곳이 있다. */
+const canHear = video => !video.captureStream || video.captureStream().getAudioTracks().length > 0;
 
 /** 브라우저로 녹화한 영상은 길이 정보가 없다. 끝으로 한 번 이동하면 길이를 알 수 있다. */
 async function fixDuration(video) {
