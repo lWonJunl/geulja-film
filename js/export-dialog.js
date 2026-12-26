@@ -60,7 +60,8 @@ export function createExportDialog({ onClose }) {
     clock += Math.max(0, Math.min(0.2, (now - last) / 1000));
     last = now;
     dirty = false;
-    drawAt(clock);
+    // 영상은 원본의 재생 위치를 따라가야 되감기가 느려도 화면과 코드 표시가 어긋나지 않는다.
+    drawAt(media.kind === 'video' ? media.el.currentTime : clock);
   }
 
   function setSaving(controller) {

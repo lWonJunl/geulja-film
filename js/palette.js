@@ -129,9 +129,10 @@ export function createPalette() {
   let centers = [], css = [], indexer = null, media = null, area = '', count = 0, updated = 0;
 
   return {
-    /** 필요할 때만 대표색을 다시 계산한다. crop은 장면에서 보이는 범위. */
+    /** 필요할 때만 대표색을 다시 계산한다. crop은 장면에서 보이는 범위. 범위나 격자 크기가 바뀌면 다시 계산한다. */
     update(data, nextMedia, crop, nextCount, now = performance.now()) {
-      const nextArea = [crop.x, crop.y, crop.w, crop.h].join();
+      // 같은 범위라도 글자 격자 크기가 바뀌면 칸에 섞이는 색이 달라진다.
+      const nextArea = [crop.x, crop.y, crop.w, crop.h, data.length].join();
       const changed = nextMedia !== media || nextArea !== area || nextCount !== count;
       if (!changed && (nextMedia.kind !== 'video' || now - updated < REFRESH_MS)) return;
       centers = extractPalette(data, nextCount, changed ? [] : centers);
