@@ -39,7 +39,9 @@ function instrument(source) {
 }
 
 export async function loadTracer() {
-  const res = await fetch(new URL('./renderer.js', import.meta.url));
+  // 이 파일의 주소에 붙은 버전(?v=)을 그대로 써서 같은 버전의 renderer.js를 읽는다.
+  const { search } = new URL(import.meta.url);
+  const res = await fetch(new URL(`./renderer.js${search}`, import.meta.url));
   if (!res.ok) throw new Error('renderer.js를 읽을 수 없습니다.');
   const { code, lines, functions, labels } = instrument(await res.text());
 
