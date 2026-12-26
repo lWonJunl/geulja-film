@@ -87,27 +87,12 @@ export function createComposer(canvas) {
     const stats = painter.paint(ctx, media, s, time, left, top, size, crop);
     const cycle = media.kind === 'video' ? Math.min(VIDEO_CYCLE, media.el.duration || VIDEO_CYCLE) : options.seconds;
     const at = tracing ? tracer.locate((time % cycle) / cycle, cycle, s.cols, one.rows) : null;
-    if (at?.cell) {
-      const cellW = size * one.width / s.cols;
-      drawMarker(left + at.cell.x * cellW, top + at.cell.y * size, cellW, size, unit);
-    }
     ctx.restore();
 
     if (panel) {
       drawInfo(W, unit, s, stats, at, time, options.title);
       codeView.draw(ctx, panel, unit, { lines: tracer?.lines ?? [], at, time, fps: options.fps });
     }
-  }
-
-  /** 지금 줄이 처리하는 칸. */
-  function drawMarker(x, y, w, h, unit) {
-    const pad = unit * 0.7;
-    ctx.lineWidth = unit * 0.9;
-    ctx.strokeStyle = '#000000';
-    ctx.strokeRect(x - pad, y - pad, w + pad * 2, h + pad * 2);
-    ctx.lineWidth = unit * 0.45;
-    ctx.strokeStyle = '#ffffff';
-    ctx.strokeRect(x - pad, y - pad, w + pad * 2, h + pad * 2);
   }
 
   function drawInfo(W, unit, s, stats, at, time, title) {

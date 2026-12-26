@@ -24,7 +24,7 @@ const whenAborted = signal => new Promise((_, reject) => {
 });
 
 /** 화면에 그려지는 canvas를 그대로 녹화한다. 영상은 끝까지, 사진은 seconds초. */
-export async function recordCanvas({ canvas, media, format, seconds, signal, onProgress }) {
+export async function recordCanvas({ canvas, media, format, seconds, signal, onProgress, redraw }) {
   const mimeType = mimeFor(format);
   const video = media.kind === 'video' ? media.el : null;
   const aborted = whenAborted(signal);
@@ -36,6 +36,7 @@ export async function recordCanvas({ canvas, media, format, seconds, signal, onP
       video.loop = false;
       await seek(video, 0, signal);
     }
+    redraw(); // 되감기가 끝난 시점의 장면으로 바꿔 두어야 첫 프레임이 이전 장면이 아니다
     stream = canvas.captureStream(); // 그린 장면을 빠짐없이 받는다. 속도는 그리는 쪽에서 맞춘다
     const recorder = new MediaRecorder(stream, {
       mimeType, videoBitsPerSecond: Math.min(canvas.width, canvas.height) > 800 ? 16e6 : 8e6,

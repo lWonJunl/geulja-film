@@ -91,8 +91,12 @@ export function createExportDialog({ onClose }) {
         offline = true;
         await saveGif({ ...common, composer, drawAt });
       } else {
-        drawAt(0);
-        await recordCanvas({ ...common, canvas: composer.canvas, format: options.format });
+        const redraw = () => {
+          clock = 0;
+          drawAt(media.kind === 'video' ? media.el.currentTime : 0);
+        };
+        redraw();
+        await recordCanvas({ ...common, canvas: composer.canvas, format: options.format, redraw });
       }
       $('exportStatus').textContent = `저장했습니다: geuljafilm.${options.format}`;
     } catch (err) {
