@@ -14,6 +14,7 @@ const normalize = v => ({
   monoColor: v.monoColor, bgColor: v.bgColor,
   bri: v.bri / 100, con: v.con / 100, inv: v.inv,
   fps: +v.fps, fx: v.fx / 100,
+  subject: v.subject, backRamp: v.backRamp,
 });
 
 export function createSettings(presets, onChange) {
@@ -25,8 +26,9 @@ export function createSettings(presets, onChange) {
   function sync() {
     for (const id in LABELS) $(id + 'V').textContent = LABELS[id](fields[id].value);
     for (const el of form.querySelectorAll('[data-mode]')) el.hidden = el.dataset.mode !== fields.mode.value;
+    $('backWrap').hidden = fields.subject.value === 'off';
     const raw = { inv: fields.inv.checked };
-    for (const id of ['cols', 'ramp', 'mode', 'pal', 'monoColor', 'bgColor', 'bri', 'con', 'fps', 'fx']) raw[id] = fields[id].value;
+    for (const id of ['cols', 'ramp', 'mode', 'pal', 'monoColor', 'bgColor', 'bri', 'con', 'fps', 'fx', 'subject', 'backRamp']) raw[id] = fields[id].value;
     current = normalize(raw);
     onChange(current);
   }
@@ -67,10 +69,12 @@ export function createSettings(presets, onChange) {
 
   return {
     read: () => current,
+    /** 피사체 나누기를 끈다. */
+    turnOffSubject() { fields.subject.value = 'off'; sync(); },
     /** 지금 열린 파일이 각 스타일에서 어떻게 보이는지 그린다. */
     drawPreviews(media) {
       for (const { preset, render } of items) {
-        render(media, normalize({ pal: 10, fps: 20, fx: 0, ...preset.values, cols: THUMB_COLS }), 0);
+        render(media, normalize({ pal: 10, fps: 20, fx: 0, subject: 'off', backRamp: ' ', ...preset.values, cols: THUMB_COLS }), 0);
       }
     },
   };

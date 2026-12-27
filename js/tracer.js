@@ -4,7 +4,7 @@
 
 const FUNCTIONS = ['readFrame', 'toLetters', 'drawLetters'];
 const MAX_STEPS = 1 << 21;
-const LETTERS = 3; // 그리기 단계에서 따라갈 글자 수
+const ROWS = 3; // 그리기 단계에서 따라갈 글자 줄 수
 // 따라갈 칸의 위치(가로, 세로 비율)
 const SPOTS = [[0, 0], [0.62, 0.36], [0.3, 0.7]];
 
@@ -53,16 +53,16 @@ export async function loadTracer() {
   const [read, convert, paint] = functions;
   const find = (fn, text) => lines.findIndex((line, i) => i >= fn.start && i < fn.end && line.includes(text));
   const cellLine = find(convert, 'for (');
-  const letterLine = find(paint, 'for (let');
+  const rowLine = find(paint, 'for (let');
 
   const steps = new Uint8Array(MAX_STEPS); // 실행된 줄 번호를 순서대로
-  let count = 0, convertAt = 0, paintAt = 0;
-  let cells = [], letters = []; // 칸·글자마다 처리를 시작한 순서
+  let count = 0, convertAt = 0, paintAt = 0, colorAt = 0; // colorAt: 마지막 글자 줄. 그 뒤에 색을 입힌다
+  let cells = [], rowStarts = []; // 칸·글자 줄마다 처리를 시작한 순서
 
   setTrace(n => {
     if (count === MAX_STEPS) return;
     if (n === cellLine) cells.push(count);
-    else if (n === letterLine) { if (letters.length <= LETTERS) letters.push(count); }
+    else if (n === rowLine) { colorAt = count; if (rowStarts.length <= ROWS) rowStarts.push(count); }
     else if (n === convert.start) convertAt = count;
     else if (n === paint.start) paintAt = count;
     steps[count++] = n;
@@ -71,7 +71,7 @@ export async function loadTracer() {
   return {
     lines,
     createPainter,
-    begin() { count = 0; cells = []; letters = []; },
+    begin() { count = 0; cells = []; rowStarts = []; },
 
     /** 방금 그린 장면의 실행 기록에서 ratio(0~1) 위치의 줄과 처리 중이던 칸을 찾는다. */
     locate(ratio, cycle, cols, rows) {
@@ -82,7 +82,8 @@ export async function loadTracer() {
       const parts = [
         [0, convertAt, 7],
         ...spots.map((cell, i) => [i ? cells[cell] : convertAt, endOf(cell), i ? 16 : 20]),
-        [paintAt, letters[LETTERS] ?? count, 17],
+        [paintAt, Math.min(rowStarts[ROWS] ?? colorAt, colorAt), 10],
+        [colorAt, count, 7],
       ].filter(([from, to]) => to > from);
       if (!parts.length) return null;
 

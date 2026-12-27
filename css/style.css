@@ -72,6 +72,8 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
 .choices { display: grid; gap: 4px; }
 .ramps { grid-template-columns: 1fr 1fr; }
 .modes { grid-template-columns: 1.25fr 1fr 1fr; }
+.subjects { grid-template-columns: 1fr 1.25fr 1.25fr; }
+#backWrap p { margin: 0 0 8px; color: var(--weak); }
 .even { grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 4px; }
 .choices label { position: relative; }
 .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }

@@ -128,3 +128,8 @@ OR OTHER DEALINGS IN THE WORK.
    (b) Third-party components. Browser codecs, fonts, and any bundled
        third-party code remain under their owners' terms. MP4 and WebM
        output depends on formats the user's browser supports.
+       The optional photo subject feature downloads two Google components
+       at run time. They are not included in the Work, are not covered by
+       this license, and are each licensed under the Apache License 2.0:
+       - MediaPipe Selfie Segmentation (model)
+       - @mediapipe/tasks-vision 0.10.35 (library)

@@ -13,37 +13,39 @@
 <meta property="og:title" content="글자필름 – 사진과 영상을 움직이는 글자 그림으로">
 <meta property="og:description" content="파일을 열면 바로 글자 그림이 됩니다. MP4, WebM, GIF로 저장할 수 있습니다.">
 <meta property="og:url" content="https://lwonjunl.github.io/geulja-film/">
-<meta property="og:image" content="https://lwonjunl.github.io/geulja-film/assets/og.jpg">
+<meta property="og:image" content="https://lwonjunl.github.io/geulja-film/assets/og.jpg?v=1.2.0">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="글자로 그린 달과 밤바다 위에 글자필름이라고 적힌 그림">
+<meta property="og:image:alt" content="밤바다 위 달의 왼쪽은 그림, 오른쪽은 글자로 그려져 있고 글자필름이라고 적힌 그림">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <!-- 배포 직후 브라우저에 남은 예전 파일이 섞이지 않게 주소에 버전을 붙인다.
      새 버전을 낼 때 이 파일의 버전을 모두 바꾸고, js 파일을 추가하면 아래 목록에도 넣는다. -->
-<link rel="stylesheet" href="./css/style.css?v=1.1.1">
+<link rel="stylesheet" href="./css/style.css?v=1.2.0">
 <script type="importmap">
 { "imports": {
-  "./js/code-view.js": "./js/code-view.js?v=1.1.1",
-  "./js/composer.js": "./js/composer.js?v=1.1.1",
-  "./js/export-dialog.js": "./js/export-dialog.js?v=1.1.1",
-  "./js/exporter.js": "./js/exporter.js?v=1.1.1",
-  "./js/gif.js": "./js/gif.js?v=1.1.1",
-  "./js/media.js": "./js/media.js?v=1.1.1",
-  "./js/palette.js": "./js/palette.js?v=1.1.1",
-  "./js/presets.js": "./js/presets.js?v=1.1.1",
-  "./js/renderer.js": "./js/renderer.js?v=1.1.1",
-  "./js/sample.js": "./js/sample.js?v=1.1.1",
-  "./js/settings.js": "./js/settings.js?v=1.1.1",
-  "./js/ticker.js": "./js/ticker.js?v=1.1.1",
-  "./js/tracer.js": "./js/tracer.js?v=1.1.1"
+  "./js/code-view.js": "./js/code-view.js?v=1.2.0",
+  "./js/composer.js": "./js/composer.js?v=1.2.0",
+  "./js/export-dialog.js": "./js/export-dialog.js?v=1.2.0",
+  "./js/exporter.js": "./js/exporter.js?v=1.2.0",
+  "./js/gif.js": "./js/gif.js?v=1.2.0",
+  "./js/media.js": "./js/media.js?v=1.2.0",
+  "./js/palette.js": "./js/palette.js?v=1.2.0",
+  "./js/presets.js": "./js/presets.js?v=1.2.0",
+  "./js/renderer.js": "./js/renderer.js?v=1.2.0",
+  "./js/sample.js": "./js/sample.js?v=1.2.0",
+  "./js/settings.js": "./js/settings.js?v=1.2.0",
+  "./js/subject-model.js": "./js/subject-model.js?v=1.2.0",
+  "./js/subject.js": "./js/subject.js?v=1.2.0",
+  "./js/ticker.js": "./js/ticker.js?v=1.2.0",
+  "./js/tracer.js": "./js/tracer.js?v=1.2.0"
 } }
 </script>
-<script type="module" src="./js/main.js?v=1.1.1"></script>
+<script type="module" src="./js/main.js?v=1.2.0"></script>
 </head>
 <body>
 <header class="masthead">
-  <h1>글자필름 <small>v1.1.1</small></h1>
+  <h1>글자필름 <small>v1.2.0</small></h1>
   <span id="clock" class="clock dot"></span>
   <p>사진과 영상을 움직이는 글자 그림으로 바꿉니다. 파일은 이 기기 밖으로 나가지 않습니다.</p>
 </header>
@@ -97,6 +99,26 @@
       <label class="slider">대비 <output id="conV"></output>
         <input name="con" type="range" min="50" max="250" value="120"></label>
       <label class="check"><input name="inv" type="checkbox"> 밝고 어두운 곳 뒤집기</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>피사체</legend>
+      <div class="choices subjects" role="radiogroup" aria-label="피사체와 배경 나누기">
+        <label><input type="radio" name="subject" value="off" checked><span>끄기</span></label>
+        <label><input type="radio" name="subject" value="art"><span>그림·글자</span></label>
+        <label><input type="radio" name="subject" value="photo"><span>사진(AI)</span></label>
+      </div>
+      <div id="backWrap" hidden>
+        <p id="backLabel">배경에 쓸 글자</p>
+        <div class="choices ramps" role="radiogroup" aria-labelledby="backLabel">
+          <label><input type="radio" name="backRamp" value=" "><span>비우기</span></label>
+          <label><input type="radio" name="backRamp" value=" .:-=+*#%@"><span>.:-=+*#%@</span></label>
+          <label><input type="radio" name="backRamp" value=" o08B@"><span>o08B@</span></label>
+          <label><input type="radio" name="backRamp" value=" ░▒▓█"><span>░▒▓█</span></label>
+          <label><input type="radio" name="backRamp" value=" ▁▂▃▄▅▆▇█"><span>▁▂▃▄▅▆▇█</span></label>
+          <label><input type="radio" name="backRamp" value=" ·•●" checked><span>·•●</span></label>
+        </div>
+      </div>
     </fieldset>
 
     <fieldset>
