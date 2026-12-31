@@ -1,5 +1,5 @@
 # 글자필름 (GeuljaFilm)
-[![첫선 제1회 출품작](https://cheotseon.com/assets/expo/badge-1st.svg?v=2)](https://cheotseon.com/?booth=entry-my6ku9te-fow9f&utm_source=badge&utm_medium=embed)
+[![첫선 Verified Debut](https://cheotseon.com/expo/verified/entry-my6ku9te-fow9f.svg)](https://cheotseon.com/expo/cert/CS-R1-E1310)
 
 **사진과 영상을 움직이는 글자 그림으로.**
 
