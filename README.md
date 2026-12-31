@@ -1,7 +1,10 @@
-# 글자필름 (GeuljaFilm)
-[![첫선 Verified Debut](https://cheotseon.com/expo/verified/entry-my6ku9te-fow9f.svg)](https://cheotseon.com/expo/cert/CS-R1-E1310)
+<h1 align="center">글자필름 (GeuljaFilm)</h1>
 
-**사진과 영상을 움직이는 글자 그림으로.**
+<p align="center"><strong>사진과 영상을 움직이는 글자 그림으로.</strong></p>
+
+<p align="center">
+  <a href="https://cheotseon.com/expo/cert/CS-R1-E1310" target="_blank" rel="noopener"><img src="https://cheotseon.com/expo/verified/entry-my6ku9te-fow9f.svg" alt="첫선 Verified Debut" height="48" /></a>
+</p>
 
 글자필름은 사진과 영상의 픽셀을 글자와 기호로 바꾸는 웹 앱입니다. 같은 장면을 여러 스타일로 비교하고, 변환 코드가 실행되는 과정을 결과 영상에 함께 담을 수 있습니다. 파일을 읽고 변환하고 저장하는 과정은 브라우저 안에서 이루어집니다.
 
